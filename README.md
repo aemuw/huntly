@@ -1,464 +1,224 @@
 # Huntly
 
+A job application tracker built with **C#, .NET 8, ASP.NET Core, and PostgreSQL**.
+
+Huntly helps users manage job applications, companies, deadlines, interviews, and job-search analytics in one place.
+
 ![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)
 ![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-8.0-512BD4?logo=dotnet)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-auth-000000?logo=jsonwebtokens)
-![Tests](https://img.shields.io/badge/Tests-32%20passing-4caf82?logo=xunit)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
-**Huntly** is a job application tracking REST API built with **C# and .NET 8**.
+## Screenshots
 
-The project demonstrates modern backend development practices including:
-- Clean Architecture (4 layers)
-- Domain-Driven Design elements
-- Repository pattern
-- JWT authentication
-- Docker containerization
+### Dashboard
 
-The goal is to help developers track job applications, companies, interviews, and statuses throughout the job search process.
-
----
-
-# Screenshots
-
-### Login
-![Login](screenshots/login.png)
-*Login page with dark theme*
-
-### Register
-![Register](screenshots/register.png)
-*Registering a new account*
-
-### Job Application 
-![Job Application](screenshots/job-applications.png)
-*Dashboard with requests, statistics and filters*
-
-### Companies
-![Companies](screenshots/companies.png)
-*Company Management*
+![Dashboard](screenshots/job-applications.png)
 
 ### Analytics
+
 ![Analytics](screenshots/analytics-f.png)
 ![Analytics](screenshots/analytics-s.png)
-*Analytics — status, priority, salary and funnel graphs*
 
-### Swagger
+### Companies
+
+![Companies](screenshots/companies.png)
+
+### Authentication
+
+![Login](screenshots/login.png)
+![Register](screenshots/register.png)
+
+### API Documentation
+
 ![Swagger](screenshots/swagger.png)
-*REST API documentation*
 
----
+## Features
 
-# Features
+### Job Applications
 
-## Job Applications
-- Create and manage job applications with status tracking
-- Track salary expectations, priority, and deadlines
-- Automatic `AppliedDate` set when status changes to `Applied`
-- Full lifecycle: Watchlist → Preparing → Applied → Interview → Offer → Accepted
+- Create, edit, delete, and track job applications.
+- Track salary expectations, priority, deadlines, and application status.
+- Automatically set `AppliedDate` when an application moves to `Applied`.
+- Follow the complete job-search lifecycle:
 
-## Companies
-- Maintain a global company database
-- Track company type, size, website, LinkedIn
-- Associate technologies with companies
+```text
+Watchlist → Preparing → Applied → Phone Screen → Technical → Final
+                                                      ↓
+                                      Offer → Accepted / Rejected / Ghosted / Withdrawn
+```
 
-## Authentication
-- User registration and login
-- JWT Bearer token authentication
-- BCrypt password hashing
+### Companies and Technologies
 
-## Analytics
-- Application status distribution chart
-- Priority breakdown chart
-- Salary expectations by status
-- Job search funnel (Applied → Interview → Offer → Accepted)
-- Conversion rate statistics
+- Create and manage companies.
+- Store company type, size, website, and LinkedIn URL.
+- Associate technologies with companies and job applications.
 
----
+### Authentication and Security
 
-## Web UI
-- Single-page application built with HTML/CSS/JavaScript
-- Login and registration forms
-- Dashboard with application statistics
-- Job applications table with inline status change
-- Companies management
-- Dark theme minimal design
+- User registration and login.
+- JWT Bearer authentication.
+- Password hashing with BCrypt.
+- Protected endpoints for authenticated users.
 
----
+### Analytics
 
-# Tech Stack
+- Application status distribution.
+- Priority breakdown.
+- Salary expectations by status.
+- Job-search funnel and conversion statistics.
 
-## Language
-- C# (.NET 8)
+### Web Interface
 
-## Backend
-- ASP.NET Core Web API
-- Entity Framework Core 8 (Code-First, Migrations)
-- PostgreSQL 16
+- Single-page interface built with HTML, CSS, and JavaScript.
+- Login and registration forms.
+- Application dashboard with filters and inline status updates.
+- Company management.
+- Dark theme.
+
+## Tech Stack
+
+| Area | Technology |
+|---|---|
+| Language | C# / .NET 8 |
+| API | ASP.NET Core Web API |
+| Database | PostgreSQL 16 |
+| Data access | Entity Framework Core 8, Code-First migrations |
+| Architecture | Clean Architecture, Repository pattern, Domain-Driven Design elements |
+| Authentication | JWT Bearer, BCrypt |
+| Validation | FluentValidation |
+| Testing | xUnit, Moq, WebApplicationFactory, EF Core InMemory |
+| Logging | Serilog |
+| Containers | Docker, Docker Compose |
+| CI | GitHub Actions |
+| Web UI | HTML, CSS, JavaScript |
 
 ## Architecture
-- Clean Architecture (Domain / Application / Infrastructure / API)
-- Repository pattern (Generic + Specific)
-- Rich Domain Model
-- Dependency Inversion Principle
 
-## Architecture Diagram
-```mermaid
-graph LR
-    Client([Client])
+Huntly follows a four-layer Clean Architecture approach:
 
-    subgraph API ["Huntly.Api"]
-        direction TB
-        MW[ExceptionMiddleware]
-        CT[Controllers]
-    end
-
-    subgraph APP ["Huntly.Application"]
-        direction TB
-        SVC[Services]
-        DTO[DTOs]
-        VAL[Validators]
-    end
-
-    subgraph INF ["Huntly.Infrastructure"]
-        direction TB
-        REPO[Repositories]
-        JWT[JwtService]
-        BCR[PasswordHasher]
-    end
-
-    subgraph DOM ["Huntly.Domain"]
-        direction TB
-        ENT[Entities]
-        INT[Interfaces]
-        ENM[Enums]
-    end
-
-    DB[(PostgreSQL)]
-
-    Client --> MW
-    MW --> CT
-    CT --> SVC
-    SVC --> REPO
-    SVC --> JWT
-    SVC --> BCR
-    REPO --> DB
-    SVC -.-> ENT
-    REPO -.-> INT
+```text
+Huntly.Api
+    Controllers, middleware, configuration
+        ↓
+Huntly.Application
+    Services, DTOs, validators, exceptions
+        ↓
+Huntly.Domain
+    Entities, interfaces, enums, business rules
+        ↑
+Huntly.Infrastructure
+    EF Core, repositories, JWT, password hashing
+        ↓
+PostgreSQL
 ```
 
-## Database Schema
-```mermaid
-erDiagram
-    USERS {
-        uuid Id PK
-        string FirstName
-        string LastName
-        string Email
-        string PasswordHash
-        datetime CreatedAt
-        datetime UpdatedAt
-    }
+## Project Structure
 
-    COMPANIES {
-        uuid Id PK
-        string Name
-        string Type
-        string Size
-        string Website
-        string LinkedIn
-        datetime CreadeAt
-        datetime UpdatedAt
-    }
-
-    JOB_APPLICATIONS {
-        uuid Id PK
-        uuid UserId FK
-        uuid CompanyId FK
-        string Title
-        string Status
-        string Priority
-        decimal SalaryFrom
-        decimal SalaryTo
-        datetime AppliedDate
-        datetime DueDate
-        datetime CreatedAt
-    }
-
-    INTERVIEWS {
-        uuid Id PK
-        uuid JobApplicationId FK
-        string Type
-        string Result
-        datetime ScheduledAt
-        datetime CreatedAt
-    }
-
-    TECHNOLOGIES {
-        uuid Id PK
-        string Name
-        string Category
-        datetime CreatedAt
-    }
-
-    USERS ||--o{ JOB_APPLICATIONS : "owns"
-    COMPANIES ||--o{ JOB_APPLICATIONS : "has"
-    JOB_APPLICATIONS ||--o{ INTERVIEWS : "has"
-    COMPANIES }o--o{ TECHNOLOGIES : "uses"
-    JOB_APPLICATIONS }o--o{ TECHNOLOGIES : "requires"
+```text
+Huntly/
+├── Huntly.Api/             # Controllers, middleware, configuration
+├── Huntly.Application/     # Services, DTOs, validators, exceptions
+├── Huntly.Domain/          # Entities, interfaces, enums
+├── Huntly.Infrastructure/  # EF Core, repositories, authentication
+├── Huntly.Tests/           # Unit and integration tests
+├── ui/                     # Web interface
+├── screenshots/            # Project screenshots
+├── Dockerfile
+└── docker-compose.yml
 ```
 
-## Request Flow
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant MW as Middleware
-    participant CT as Controller
-    participant SV as Service
-    participant RP as Repository
-    participant DB as PostgreSQL
+## Getting Started
 
-    C->>MW: HTTP Request + JWT Token
-    
-    alt Invalid Token
-        MW-->>C: 401 Unauthorized
-    else Valid Token
-        MW->>CT: Forward Request
-    end
+### Prerequisites
 
-    CT->>SV: Call Business Logic
-    
-    alt Resource Not Found
-        SV-->>CT: NotFoundException
-        CT-->>C: 404 Not Found
-    else Unauthorized Access
-        SV-->>CT: UnauthorizedException
-        CT-->>C: 403 Forbidden
-    else Success
-        SV->>RP: Query / Command
-        RP->>DB: SQL Query
-        DB-->>RP: Raw Data
-        RP-->>SV: Domain Entity
-        SV-->>CT: DTO Response
-        CT-->>C: 200 / 201 / 204
-    end
-```
-
-## Auth
-- JWT Bearer
-- BCrypt.Net
-
-## Validation
-- FluentValidation
-
-## Testing
-- xUnit
-- Moq
-- WebApplicationFactory (Integration tests)
-- EF Core InMemory (for tests)
-
-## DevOps
-- Docker
-- Docker Compose
-
----
-
-# Project Structure
-```
-Huntly
-│
-├── Huntly.Domain
-│   Entities, Interfaces, Enums
-│
-├── Huntly.Application
-│   Services, DTOs, Validators, Exceptions
-│
-├── Huntly.Infrastructure
-│   Repositories, AppDbContext, JWT, BCrypt
-│
-├── Huntly.Api
-│   Controllers, Middleware, Program.cs
-│
-└── Huntly.Tests
-    Unit + Integration tests
-```
-
----
-
-# Getting Started
-
-## Prerequisites
 - Docker Desktop
 
----
+### Run with Docker
 
-## Installation
 ```bash
 git clone https://github.com/aemuw/huntly.git
 cd huntly
 docker-compose up --build
 ```
 
-API available at: `http://localhost:5000`
+The API is available at:
 
-Swagger UI: `http://localhost:5000/swagger`
-
----
-
-## Running without Docker
-
-**Prerequisites:** PostgreSQL installed locally, .NET 8 SDK
-
-1. Create database:
-```sql
-CREATE DATABASE huntly;
-CREATE USER huntly WITH PASSWORD 'huntly123';
-GRANT ALL PRIVILEGES ON DATABASE huntly TO huntly;
+```text
+http://localhost:5000
 ```
 
-2. Update connection string in `Huntly.Api/appsettings.json`:
-```json
-"ConnectionStrings": {
-    "Default": "Host=localhost;Port=5432;Database=huntly;Username=huntly;Password=huntly123"
-}
+Swagger UI:
+
+```text
+http://localhost:5000/swagger
 ```
 
-3. Apply migrations:
+### Run without Docker
+
+Requirements:
+
+- .NET 8 SDK
+- PostgreSQL
+
+Create a local database and update the connection string in `Huntly.Api/appsettings.json`.
+
+Apply migrations:
+
 ```bash
 dotnet ef database update --project Huntly.Infrastructure --startup-project Huntly.Api
 ```
 
-4. Run:
+Run the API:
+
 ```bash
 dotnet run --project Huntly.Api
 ```
 
----
+## API Overview
 
-# API Overview
+| Area | Endpoints |
+|---|---|
+| Authentication | `POST /api/auth/register`, `POST /api/auth/login` |
+| Companies | `GET`, `POST`, `PUT` endpoints under `/api/companies` |
+| Job applications | `GET`, `POST`, `PUT`, `DELETE` endpoints under `/api/jobapplications` |
 
-### Auth
-```
-POST   /api/auth/register
-POST   /api/auth/login
-```
+All endpoints except `/api/auth/*` require a JWT Bearer token.
 
-### Companies
-```
-GET    /api/companies
-GET    /api/companies/{id}
-POST   /api/companies
-PUT    /api/companies/{id}
-```
+## Testing
 
-### Job Applications
-```
-GET    /api/jobapplications
-GET    /api/jobapplications/{id}
-POST   /api/jobapplications
-PUT    /api/jobapplications/{id}
-PUT    /api/jobapplications/{id}/status
-DELETE /api/jobapplications/{id}
-```
+Run all tests:
 
-All endpoints except `/api/auth/*` require JWT Bearer token.
-
----
-
-# Architecture
-
-## Clean Architecture Flow
-```
-Huntly.Api (Controllers, Middleware)
-   ↓
-Huntly.Application (Services, DTOs)
-   ↓
-Huntly.Domain (Entities, Interfaces)
-   ↑
-Huntly.Infrastructure (Repositories, EF Core)
-```
-
-## Request Flow
-```
-HTTP Request
-   ↓
-ExceptionMiddleware
-   ↓
-Controller
-   ↓
-Service (Application layer)
-   ↓
-Repository (Infrastructure layer)
-   ↓
-PostgreSQL (Docker)
-```
-
----
-
-# Application Status Flow
-```
-Watchlist → Preparing → Applied → PhoneScreen →
-Technical → Final → Offer → Accepted
-                   ↘ Rejected / Ghosted / Withdrawn
-```
-
----
-
-# Testing
 ```bash
 dotnet test
 ```
 
-- **Unit tests:** 21 (AuthService, JobApplicationService, CompanyService)
-- **Integration tests:** 11 (AuthController, CompaniesController, JobApplicationsController)
-- **Total:** 32 tests
+The test project includes unit tests for application services and integration tests for authentication, companies, and job-application endpoints.
 
----
+## Roadmap
 
-# What I Learned
+### Completed
 
-Through this project I practiced:
-- Implementing **Clean Architecture** with 4 layers
-- Building **REST APIs with ASP.NET Core**
-- Using **Entity Framework Core** with Code-First migrations
-- Working with **PostgreSQL** in a real project
-- Implementing **JWT authentication** with BCrypt
-- Containerizing applications with **Docker and Docker Compose**
-- Writing **unit tests** with xUnit and Moq
-- Writing **integration tests** with WebApplicationFactory
-- Applying **SOLID principles** and **DDD elements**
-- Implementing **Repository pattern** (Generic + Specific)
-- Designing **Rich Domain Model** with business logic in entities
-- Implementing **pagination** for large datasets
-- Structured logging with **Serilog** (console + file sinks)
-- Setting up **CI/CD pipeline** with GitHub Actions
-- Building a **web UI** with vanilla HTML/CSS/JavaScript
-- Implementing **FluentValidation** for request validation
-- Working with **many-to-many relationships** in EF Core
-- Applying **Tell Don't Ask** and **Persistence Ignorance** principles
+- [x] Four-layer Clean Architecture.
+- [x] JWT authentication and BCrypt password hashing.
+- [x] PostgreSQL, Entity Framework Core, migrations, and repositories.
+- [x] Docker and Docker Compose setup.
+- [x] FluentValidation and centralised exception handling.
+- [x] Unit and integration tests.
+- [x] Web UI, analytics dashboard, pagination, and structured logging.
+- [x] GitHub Actions CI workflow.
 
----
+### Planned
 
-# Roadmap
+- [ ] Interview tracking endpoints and interface.
+- [ ] Skills checklist for each job application.
+- [ ] More detailed technology tracking for companies.
+- [ ] Improve mobile layout for the web interface.
+- [ ] Add export or report functionality.
+- [ ] Add screenshots or a short demo video for the main workflow.
 
-- [x] Clean Architecture (4 layers)
-- [x] JWT authentication + BCrypt
-- [x] PostgreSQL + EF Core Migrations
-- [x] Docker + Docker Compose
-- [x] FluentValidation
-- [x] Unit + Integration tests
-- [x] Web UI (HTML/CSS/JavaScript)
-- [x] Analytics and charts
-- [x] Pagination
-- [x] Serilog logging
-- [x] GitHub Actions CI/CD
-- [ ] Interview tracking endpoints
-- [ ] Skills checklist per job application
-- [ ] Technology tracking per company
+## License
 
----
-
-# License
-MIT
+This project is licensed under the MIT License.
